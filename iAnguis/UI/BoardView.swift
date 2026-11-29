@@ -107,7 +107,7 @@ struct BoardView: View {
         }
         .aspectRatio(Self.aspect, contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel(model.game.phase == .ready ? "Demo" : "iAnguis")
+        .accessibilityLabel(model.game.phase == .ready ? "Demo" : "iVidiAnguis")
         .accessibilityValue("\(model.game.score)")
     }
 

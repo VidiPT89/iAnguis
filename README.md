@@ -1,23 +1,22 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="iAnguis app icon"></p>
+<p align="center"><img src="docs/icon.png" width="160" alt="iVidiAnguis app icon"></p>
 
-# 🐍 iAnguis
+# 🐍 iVidiAnguis
 
-> The pocket Snake you remember from the first mobile phones, rebuilt natively for iOS with a dot-matrix LCD, swappable covers and that "just one more round" feeling.
+> A hungry pixel serpent on an original dot-matrix handheld, built natively for iOS with swappable covers, a daily maze and that "just one more round" feeling.
 
 [![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/iAnguis/issues) [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/iAnguis/issues) [![iOS](https://github.com/VidiPT89/iAnguis/actions/workflows/ios.yml/badge.svg)](https://github.com/VidiPT89/iAnguis/actions/workflows/ios.yml)
 
 <p align="center">
-  <img src="docs/screenshots/splash.png" width="200" alt="Launch introduction with a pixel snake writing the name and the developer credits">
   <img src="docs/screenshots/menu.png" width="200" alt="Main menu inside the LCD, with the attract-mode demo playing behind it">
   <img src="docs/screenshots/maze.png" width="200" alt="Maze mode with a combo, a bonus critter and its countdown bar">
-  <img src="docs/screenshots/arcade-light.png" width="200" alt="Arcade mode in light appearance with the Slate cover and the amber screen">
+  <img src="docs/screenshots/arcade-light.png" width="200" alt="Arcade mode in light appearance with the Slate cover and the ice blue screen">
 </p>
 
 ## ✨ Features
 
 - ✅ True dot-matrix LCD: every cell is drawn as 5×5 dots, with ghost pixels, glass glare and the slow fade of an old monochrome panel
 - ✅ Smooth movement that slides dot by dot, or classic cell-by-cell steps if you prefer the original feel
-- ✅ A snake with character: a three-dot body that follows every corner, an eye that blinks, a mouth that opens next to food and crossed eyes on a crash
+- ✅ A serpent with character: a three-dot body that follows every corner, an eye that blinks, a mouth that opens next to food and crossed eyes on a crash
 - ✅ Five modes: Classic (solid walls), Arcade (wrap through the edges), Maze (walls in your way), Zen (a steady pace) and the Daily Challenge, each with its own record
 - ✅ Daily Challenge: a new maze generated from the date, the same for every player that day, with its own daily record and a streak of consecutive days
 - ✅ Game Center leaderboards for every mode, plus a daily leaderboard that restarts every day
@@ -25,15 +24,15 @@
 - ✅ A bonus critter every five apples, worth more the sooner you catch it, with a countdown bar on screen and a sad beep if it escapes
 - ✅ A "TOP!" flash and jingle the moment you beat your record, then a fanfare on the result screen
 - ✅ Speed rises every five apples, with a level-up jingle
-- ✅ Attract mode: a demo snake plays the selected mode behind the menu
+- ✅ Attract mode: a demo serpent plays the selected mode behind the menu
 - ✅ Eight swappable console covers, two free and six earned by playing (apples eaten, rounds, best score, length and bonus critters)
-- ✅ Four screen backlights: classic green, amber, ice blue and grey
-- ✅ Pocket console design: speaker grille, status LED, soft keys with on-screen labels and a round four-way key that tilts towards the side you press
+- ✅ Four screen backlights: amber, ice blue, grey and green
+- ✅ Original handheld design: status LED, soft keys with on-screen labels, a cross-shaped direction pad that tilts towards the side you press and a round action key
 - ✅ Touch-down controls, buffered turns and continuous swipes, so zig-zags need only one gesture
 - ✅ Death blink and screen jolt, flying pixels and floating "+20" scores, all on the LCD
 - ✅ Piezo-style square-wave sounds synthesised at launch (no audio files) and haptic feedback, both optional
-- ✅ Animated launch introduction with developer credits, then straight into the menu
-- ✅ Lifetime statistics: rounds, apples, bonus critters, longest snake and best score per mode
+- ✅ Animated launch introduction where a pixel serpent writes the name, with developer credits, then straight into the menu
+- ✅ Lifetime statistics: rounds, apples, bonus critters, longest serpent and best score per mode
 - ✅ Runtime language switch: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode
 - ✅ Colour identity taken from [ividi.dev](https://ividi.dev/): burnt orange, amber and near-black
@@ -77,9 +76,9 @@ Select the `iAnguis` scheme and run with `⌘R`. For a physical device, set your
 
 ## 📖 Usage
 
-Pick a mode with the arrows on the LCD, the left and right keys or a sideways swipe, then press **Play** (or the centre key). Eat apples to grow; catch them quickly to build the combo. When the critter appears, chase it before its bar runs out. Avoid your own tail, the walls in Classic and the bricks in Maze.
+Pick a mode with the arrows on the LCD, the left and right keys or a sideways swipe, then press **Play** (or the round action key). Eat apples to grow; catch them quickly to build the combo. When the critter appears, chase it before its bar runs out. Avoid your own tail, the walls in Classic and the bricks in Maze.
 
-Swipe anywhere on the screen or use the round key to turn. The centre key pauses and resumes. The right soft key pauses during play, ends the round from the pause screen and returns to the menu after a game over. The left soft key opens Settings, where you can change language, appearance, cover, backlight, movement style, sound and haptics, and see your statistics.
+Swipe anywhere on the screen or use the direction pad to turn. The round action key pauses and resumes. The right soft key pauses during play, ends the round from the pause screen and returns to the menu after a game over. The left soft key opens Settings, where you can change language, appearance, cover, backlight, movement style, sound and haptics, and see your statistics.
 
 <p align="center">
   <img src="docs/screenshots/game-over.png" width="220" alt="Game over screen with the score, apples, length and level">

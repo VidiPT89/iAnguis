@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Launch introduction: a pixel snake writes the name on a small LCD, then the credits fade in.
+/// Launch introduction: a pixel serpent writes the name on a small LCD, then the credits fade in.
 struct SplashView: View {
     let style: CoverStyle
     let palette: LCDPalette
@@ -24,7 +24,7 @@ struct SplashView: View {
                     logo(age: age, width: min(560, max(270, min(geo.size.width, geo.size.height) * 0.5)))
                         .scaleEffect(0.86 + 0.14 * ease(min(1, age / 0.5)))
                         .opacity(min(1, age / 0.25))
-                    Text(t("A cobra de bolso está de volta.", "The pocket snake is back."))
+                    Text(t("Uma serpente de píxeis com muita fome.", "A very hungry pixel serpent."))
                         .font(.system(.headline, design: .rounded, weight: .bold))
                         .foregroundStyle(style.label)
                         .padding(.top, 26)
@@ -65,7 +65,7 @@ struct SplashView: View {
 
             let travel = 1.3
             let headX = -6 + (Double(columns) + 16) * min(1, age / travel)
-            let text = PixelFont.layout("iANGUIS")
+            let text = PixelFont.layout("ANGUIS")
             let left = (columns - text.width) / 2
             let blinkOff = age > travel && age < travel + 0.5 && Int((age - travel) * 8) % 2 == 1
             var ink = Path()
@@ -74,7 +74,7 @@ struct SplashView: View {
                     ink.addRect(CGRect(x: CGFloat(left + x) * dot, y: CGFloat(y + 2) * dot, width: lit, height: lit))
                 }
             }
-            // The snake runs along the bottom, its body rippling behind the head.
+            // The serpent runs along the bottom, its body rippling behind the head.
             if age < travel + 0.1 {
                 for segment in 0..<14 {
                     let x = Int(headX) - segment
@@ -97,7 +97,7 @@ struct SplashView: View {
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: 0x1C1C20)))
         .shadow(color: .black.opacity(0.35), radius: 24, y: 14)
         .accessibilityElement()
-        .accessibilityLabel("iAnguis")
+        .accessibilityLabel("iVidiAnguis")
     }
 
     private var credits: some View {

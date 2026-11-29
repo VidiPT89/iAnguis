@@ -7,7 +7,7 @@ struct SettingsView: View {
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sound") private var sound = true
     @AppStorage("cover") private var coverID = Cover.ember.rawValue
-    @AppStorage("lcd") private var lcdID = LCDStyle.green.rawValue
+    @AppStorage("lcd") private var lcdID = LCDStyle.amber.rawValue
     @AppStorage("motion") private var motion = "smooth"
     @Environment(\.dismiss) private var dismiss
     @State private var inspected: Cover?
@@ -86,7 +86,7 @@ struct SettingsView: View {
                     stat(t("Partidas", "Rounds"), model.stats.games, "gamecontroller.fill")
                     stat(t("Maçãs comidas", "Apples eaten"), model.stats.apples, "applelogo")
                     stat(t("Bichos bónus", "Bonus critters"), model.stats.bonus, "ant.fill")
-                    stat(t("Cobra mais comprida", "Longest snake"), model.stats.longest, "ruler.fill")
+                    stat(t("Serpente mais comprida", "Longest serpent"), model.stats.longest, "ruler.fill")
                     stat(t("Série do desafio do dia", "Daily challenge streak"), model.dailyStreak, "calendar")
                     ForEach(GameMode.allCases, id: \.self) { mode in
                         stat("\(mode == .daily ? t("Hoje", "Today") : t("Recorde", "Best")) · \(mode.title(t))", model.best(for: mode), "trophy.fill")
@@ -109,7 +109,7 @@ struct SettingsView: View {
                 }
 
                 Section(t("Sobre", "About")) {
-                    LabeledContent("iAnguis", value: "\(t("Versão", "Version")) \(version)")
+                    LabeledContent("iVidiAnguis", value: "\(t("Versão", "Version")) \(version)")
                     Text("Developed by David Arsénio Martins")
                     Link(destination: URL(string: "https://ividi.dev/")!) { Label("https://ividi.dev/", systemImage: "globe") }
                     Link(destination: URL(string: "https://github.com/VidiPT89/")!) { Label("https://github.com/VidiPT89/", systemImage: "chevron.left.forwardslash.chevron.right") }

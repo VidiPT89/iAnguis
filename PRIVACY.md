@@ -1,10 +1,10 @@
-# iAnguis Privacy Policy / Política de Privacidade
+# iVidiAnguis Privacy Policy / Política de Privacidade
 
-Last updated / Última atualização: 2026-11-26
+Last updated / Última atualização: 2026-11-29
 
 ## English
 
-iAnguis does not collect, transmit or sell personal data. The game contains no advertising, no analytics and no tracking.
+iVidiAnguis does not collect, transmit or sell personal data. The game contains no advertising, no analytics and no tracking.
 
 Preferences, statistics and best scores are stored only on your device. Removing the app removes this data, subject to your device backup settings.
 
@@ -16,7 +16,7 @@ Contact: David Arsénio Martins, https://ividi.dev/ (ividi.dev@gmail.com)
 
 ## Português
 
-O iAnguis não recolhe, não transmite nem vende dados pessoais. O jogo não tem publicidade, análise de utilização nem rastreio.
+O iVidiAnguis não recolhe, não transmite nem vende dados pessoais. O jogo não tem publicidade, análise de utilização nem rastreio.
 
 As preferências, as estatísticas e os recordes ficam guardados apenas no teu dispositivo. Ao apagar a app, estes dados são removidos, de acordo com as definições de cópia de segurança do dispositivo.
 

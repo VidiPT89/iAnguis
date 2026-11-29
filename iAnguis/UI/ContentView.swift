@@ -4,7 +4,7 @@ struct ContentView: View {
     @State private var model = GameModel()
     @State private var driver = FrameDriver()
     @AppStorage("cover") private var coverID = Cover.ember.rawValue
-    @AppStorage("lcd") private var lcdID = LCDStyle.green.rawValue
+    @AppStorage("lcd") private var lcdID = LCDStyle.amber.rawValue
     @AppStorage("motion") private var motion = "smooth"
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -14,7 +14,7 @@ struct ContentView: View {
         let chosen = Cover(rawValue: coverID) ?? .ember
         return chosen.isUnlocked(by: model.stats) ? chosen : .ember
     }
-    private var palette: LCDPalette { (LCDStyle(rawValue: lcdID) ?? .green).palette }
+    private var palette: LCDPalette { (LCDStyle(rawValue: lcdID) ?? .amber).palette }
 
     var body: some View {
         GeometryReader { geo in
@@ -136,7 +136,7 @@ private struct ConsoleView: View {
                     .frame(width: boardWidth + 44)
                     VStack(spacing: 28) {
                         softKeys
-                        NavPad(size: padSize, style: style, centerIcon: centerIcon, centerLabel: centerLabel, onDirection: press, onCenter: ok)
+                        NavPad(size: padSize, style: style, centerIcon: centerIcon, centerLabel: centerLabel, stacked: true, onDirection: press, onCenter: ok)
                     }
                     .frame(width: max(padSize, 160) + 24)
                 }
@@ -185,12 +185,6 @@ private struct ConsoleView: View {
 
     private var topDetails: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 5) {
-                ForEach(0..<6, id: \.self) { _ in
-                    Capsule().fill(.black.opacity(0.35)).frame(width: 14, height: 4)
-                        .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: 0.5).offset(y: 0.5))
-                }
-            }
             HStack {
                 Circle()
                     .fill(ledColor)
@@ -198,7 +192,7 @@ private struct ConsoleView: View {
                     .shadow(color: ledColor.opacity(0.9), radius: phase == .playing ? 4 : 0)
                     .overlay(Circle().stroke(.black.opacity(0.25), lineWidth: 0.5))
                 Spacer()
-                Text("iAnguis")
+                Text("iVidi")
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .tracking(2.5)
                     .foregroundStyle(style.label.opacity(0.85))
@@ -357,13 +351,11 @@ private struct LCDScreen: View {
 
     private var statusRow: some View {
         HStack(spacing: 6) {
-            PixelIcon(rows: PixelIcon.signal, pixel: 1.5 * scale, color: ink)
             LCDText(game.phase == .ready ? model.selectedMode.title(t).uppercased() : game.mode.title(t).uppercased(), pixel: 1.25 * scale, color: ink)
             Spacer()
             if game.phase != .ready && game.mode.accelerates {
                 LCDText(t("NÍVEL \(game.level)", "LEVEL \(game.level)"), pixel: 1.25 * scale, color: ink)
             }
-            PixelIcon(rows: PixelIcon.battery, pixel: 1.5 * scale, color: ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -540,9 +532,9 @@ private struct MenuOverlay: View {
             let title = min(5, geo.size.width / 52)
             VStack(spacing: 10) {
                 Spacer(minLength: 0)
-                LCDText("iANGUIS", pixel: title, color: palette.ink)
+                LCDText("ANGUIS", pixel: title, color: palette.ink)
                     .phaseAnimator([0.0, -4.0]) { view, value in view.offset(y: reduceMotion ? 0 : value) } animation: { _ in .easeInOut(duration: 0.9) }
-                Text(t("A COBRA DE BOLSO", "THE POCKET SNAKE"))
+                Text(t("SERPENTE DE PÍXEIS · iVIDI", "PIXEL SERPENT · iVIDI"))
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .tracking(2.5)
                     .foregroundStyle(palette.ink.opacity(0.8))
@@ -736,100 +728,145 @@ private struct NavPad: View {
     let style: CoverStyle
     let centerIcon: String
     let centerLabel: String
+    var stacked = false
     let onDirection: (Direction) -> Void
     let onCenter: () -> Void
     @Environment(\.loc) private var t
-    @State private var pressed: Region?
+    @State private var pressed: Direction?
+    @State private var actionDown = false
 
-    enum Region: Equatable { case direction(Direction), center }
-
+    /// A cross-shaped direction pad with a separate round action key beside it (below it when stacked).
     var body: some View {
-        let core = size * 0.36
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: size * 0.16)) : AnyLayout(HStackLayout(spacing: size * 0.22))
+        layout {
+            cross
+            actionKey
+        }
+    }
+
+    private var arm: CGFloat { size * 0.36 }
+
+    private var cross: some View {
         ZStack {
-            Circle()
+            CrossShape(arm: arm, radius: size * 0.07)
                 .fill(.black.opacity(0.22))
-                .frame(width: size + 12, height: size + 12)
+                .frame(width: size + 10, height: size + 10)
                 .blur(radius: 0.5)
-            Circle()
-                .fill(LinearGradient(colors: [style.key.opacity(0.78), style.key], startPoint: .top, endPoint: .bottom))
-                .overlay(Circle().strokeBorder(.white.opacity(0.14), lineWidth: 1.5))
+            CrossShape(arm: arm, radius: size * 0.06)
+                .fill(LinearGradient(colors: [style.key.opacity(0.8), style.key], startPoint: .top, endPoint: .bottom))
+                .overlay(CrossShape(arm: arm, radius: size * 0.06).stroke(.white.opacity(0.14), lineWidth: 1.5))
                 .shadow(color: .black.opacity(0.5), radius: 0, y: 5)
-            ForEach([Direction.up, .right, .down, .left], id: \.self) { direction in
-                chevron(direction)
-            }
             Circle()
-                .fill(LinearGradient(colors: [style.accent, style.accent.opacity(0.75)], startPoint: .top, endPoint: .bottom))
-                .frame(width: core, height: core)
-                .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
-                .shadow(color: .black.opacity(0.45), radius: 0, y: pressed == .center ? 1 : 4)
-                .overlay(
-                    Image(systemName: centerIcon)
-                        .font(.system(size: core * 0.32, weight: .black))
-                        .foregroundStyle(style.key)
-                        .contentTransition(.symbolEffect(.replace))
-                )
-                .scaleEffect(pressed == .center ? 0.9 : 1)
+                .fill(.black.opacity(0.25))
+                .frame(width: arm * 0.42, height: arm * 0.42)
+                .overlay(Circle().stroke(.white.opacity(0.08), lineWidth: 1).offset(y: 1))
+            ForEach([Direction.up, .right, .down, .left], id: \.self) { direction in
+                arrow(direction)
+            }
         }
         .frame(width: size, height: size)
         .rotation3DEffect(.degrees(tilt.angle), axis: tilt.axis, perspective: 0.6)
         .animation(.spring(response: 0.18, dampingFraction: 0.55), value: pressed)
-        .contentShape(Circle())
+        .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    let region = region(at: value.location)
-                    guard region != pressed else { return }
-                    pressed = region
+                    guard let direction = direction(at: value.location), direction != pressed else { return }
+                    pressed = direction
                     Haptics.tap()
-                    switch region {
-                    case .center: onCenter()
-                    case .direction(let direction): onDirection(direction)
-                    }
+                    onDirection(direction)
                 }
                 .onEnded { _ in pressed = nil }
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(t("Teclas de direção", "Direction keys"))
-        .accessibilityHint(centerLabel)
-        .accessibilityAction(named: centerLabel) { onCenter() }
         .accessibilityAction(named: t("Cima", "Up")) { onDirection(.up) }
         .accessibilityAction(named: t("Baixo", "Down")) { onDirection(.down) }
         .accessibilityAction(named: t("Esquerda", "Left")) { onDirection(.left) }
         .accessibilityAction(named: t("Direita", "Right")) { onDirection(.right) }
     }
 
-    private func chevron(_ direction: Direction) -> some View {
-        let distance = size * 0.34
-        let isPressed = pressed == .direction(direction)
+    private var actionKey: some View {
+        let diameter = size * 0.46
+        return Circle()
+            .fill(LinearGradient(colors: [style.accent, style.accent.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+            .frame(width: diameter, height: diameter)
+            .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1))
+            .shadow(color: .black.opacity(0.45), radius: 0, y: actionDown ? 1 : 5)
+            .overlay(
+                Image(systemName: centerIcon)
+                    .font(.system(size: diameter * 0.34, weight: .black))
+                    .foregroundStyle(style.key)
+                    .contentTransition(.symbolEffect(.replace))
+            )
+            .scaleEffect(actionDown ? 0.9 : 1)
+            .animation(.spring(response: 0.18, dampingFraction: 0.55), value: actionDown)
+            .padding(6)
+            .background(Circle().fill(.black.opacity(0.18)).blur(radius: 0.5))
+            .contentShape(Circle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !actionDown else { return }
+                        actionDown = true
+                        Haptics.tap()
+                        onCenter()
+                    }
+                    .onEnded { _ in actionDown = false }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(centerLabel)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onCenter() }
+    }
+
+    private func arrow(_ direction: Direction) -> some View {
+        let distance = size * 0.33
+        let isPressed = pressed == direction
         let name: String
         switch direction {
-        case .up: name = "chevron.up"
-        case .down: name = "chevron.down"
-        case .left: name = "chevron.left"
-        case .right: name = "chevron.right"
+        case .up: name = "arrowtriangle.up.fill"
+        case .down: name = "arrowtriangle.down.fill"
+        case .left: name = "arrowtriangle.left.fill"
+        case .right: name = "arrowtriangle.right.fill"
         }
         return Image(systemName: name)
-            .font(.system(size: size * 0.13, weight: .black))
-            .foregroundStyle(style.keySymbol.opacity(isPressed ? 1 : 0.8))
+            .font(.system(size: size * 0.1, weight: .black))
+            .foregroundStyle(style.keySymbol.opacity(isPressed ? 1 : 0.75))
             .shadow(color: style.keySymbol.opacity(isPressed ? 0.8 : 0), radius: 6)
             .offset(x: CGFloat(direction.delta.x) * distance, y: CGFloat(direction.delta.y) * distance)
             .scaleEffect(isPressed ? 0.88 : 1)
     }
 
-    private func region(at point: CGPoint) -> Region {
+    /// Any touch on the pad counts, except a small dead zone in the middle of the cross.
+    private func direction(at point: CGPoint) -> Direction? {
         let dx = point.x - size / 2, dy = point.y - size / 2
-        if hypot(dx, dy) < size * 0.19 { return .center }
-        if abs(dx) > abs(dy) { return .direction(dx > 0 ? .right : .left) }
-        return .direction(dy > 0 ? .down : .up)
+        if hypot(dx, dy) < size * 0.07 { return nil }
+        if abs(dx) > abs(dy) { return dx > 0 ? .right : .left }
+        return dy > 0 ? .down : .up
     }
 
     private var tilt: (angle: Double, axis: (x: CGFloat, y: CGFloat, z: CGFloat)) {
-        guard case .direction(let direction) = pressed else { return (0, (1, 0, 0)) }
-        switch direction {
+        guard let pressed else { return (0, (1, 0, 0)) }
+        switch pressed {
         case .up: return (9, (1, 0, 0))
         case .down: return (-9, (1, 0, 0))
         case .left: return (-9, (0, 1, 0))
         case .right: return (9, (0, 1, 0))
         }
+    }
+}
+
+/// A plus sign with rounded corners, the shape of a classic direction pad.
+private struct CrossShape: Shape {
+    let arm: CGFloat
+    let radius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let horizontal = CGRect(x: rect.minX, y: rect.midY - arm / 2, width: rect.width, height: arm)
+        let vertical = CGRect(x: rect.midX - arm / 2, y: rect.minY, width: arm, height: rect.height)
+        let size = CGSize(width: radius, height: radius)
+        return Path(roundedRect: horizontal, cornerSize: size, style: .continuous)
+            .union(Path(roundedRect: vertical, cornerSize: size, style: .continuous))
     }
 }

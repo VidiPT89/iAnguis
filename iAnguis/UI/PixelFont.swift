@@ -135,6 +135,4 @@ struct PixelIcon: View {
         .accessibilityHidden(true)
     }
 
-    static let signal = ["......#", "....#.#", "..#.#.#", "#.#.#.#", "#.#.#.#"]
-    static let battery = ["########.", "#.##.##.#", "#.##.##.#", "#.##.##.#", "########."]
 }

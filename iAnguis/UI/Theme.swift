@@ -120,7 +120,7 @@ extension GameMode {
         case .classic: return t("Paredes sólidas. Cada nível acelera.", "Solid walls. Every level speeds up.")
         case .arcade: return t("Atravessa as margens. Cada nível acelera.", "Wrap through the edges. Every level speeds up.")
         case .maze: return t("Muros pelo caminho. Atravessa as margens.", "Walls in your way. Wrap through the edges.")
-        case .zen: return t("Sem paredes, ritmo constante. Só tu e a cobra.", "No walls, a steady pace. Just you and the snake.")
+        case .zen: return t("Sem paredes, ritmo constante. Só tu e a serpente.", "No walls, a steady pace. Just you and the serpent.")
         case .daily: return t("Um labirinto novo por dia, igual para todos.", "A new maze every day, the same for everyone.")
         }
     }
