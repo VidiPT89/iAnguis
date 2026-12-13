@@ -169,21 +169,21 @@ private struct ConsoleView: View {
         .onChange(of: model.showSettings) { _, shown in if !shown { keyboardFocus = true } }
     }
 
-    /// Arrow keys or WASD turn, Space or Return is the action key and Escape pauses.
+    /// Arrow keys or WASD turn, Space is the action key and P pauses.
     private func key(_ press: KeyPress) -> KeyPress.Result {
         switch press.key {
         case .upArrow: self.press(.up)
         case .downArrow: self.press(.down)
         case .leftArrow: self.press(.left)
         case .rightArrow: self.press(.right)
-        case .space, .return: ok()
-        case .escape: if phase == .playing { model.pause() }
+        case .space: ok()
         default:
             switch press.characters.lowercased() {
             case "w": self.press(.up)
             case "s": self.press(.down)
             case "a": self.press(.left)
             case "d": self.press(.right)
+            case "p": if phase == .playing { model.pause() }
             default: return .ignored
             }
         }

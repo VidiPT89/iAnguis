@@ -30,7 +30,7 @@
 - ✅ Original handheld design: status LED, soft keys with on-screen labels, a cross-shaped direction pad that tilts towards the side you press and a round action key
 - ✅ Touch-down controls, buffered turns and continuous swipes, so zig-zags need only one gesture
 - ✅ Forgiving controls: a turn pressed just after the snake leaves a cell still turns there, the head shows a buffered turn at once, and the snake waits a moment before a crash for a last-second save
-- ✅ Hardware keyboard support: arrows or WASD to turn, Space or Return for the action key, Escape to pause
+- ✅ Hardware keyboard support: arrows or WASD to turn, Space for the action key, P to pause
 - ✅ Death blink and screen jolt, flying pixels and floating "+20" scores, all on the LCD
 - ✅ Piezo-style square-wave sounds synthesised at launch (no audio files) and haptic feedback, both optional
 - ✅ Animated launch introduction where a pixel serpent writes the name, with developer credits, then straight into the menu
