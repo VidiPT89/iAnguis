@@ -50,9 +50,18 @@ struct Popup {
     @ObservationIgnored private var demoClock = GameClock()
     @ObservationIgnored private var bestAtStart = 0
     @ObservationIgnored private var celebratedRecord = false
+    /// The round as it was before the last plain step, so a turn pressed just after it still counts.
+    @ObservationIgnored private var undo: SnakeGame?
+    /// True while a step that would crash is being held back for a last-moment turn.
+    @ObservationIgnored private var holding = false
+    @ObservationIgnored private var lastFrame = 0.0
     @ObservationIgnored private let defaults: UserDefaults
     static let demoInterval = 0.11
     static let resultDelay = 1.1
+    /// A turn pressed within this share of a step after it began is taken from the cell just left.
+    static let turnGrace = 0.4
+    /// Extra share of a step the snake waits before a crash, so a late turn can still save it.
+    static let crashGrace = 0.6
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -111,7 +120,7 @@ struct Popup {
         bestAtStart = best
         celebratedRecord = false
         clearRound()
-        clock.reset()
+        resetTiming()
     }
 
     /// Back to the menu. A round abandoned from the pause screen still counts towards statistics and covers.
@@ -122,13 +131,34 @@ struct Popup {
         previousSnake = game.snake
         progress = 1
         clearRound()
-        clock.reset()
+        resetTiming()
         restartDemo()
     }
 
-    func pause() { game.pause(); progress = 1; clock.reset() }
-    func resume() { game.resume(); previousSnake = game.snake; progress = 1; clock.reset() }
-    func turn(_ direction: Direction) { game.turn(direction) }
+    func pause() { game.pause(); progress = 1; resetTiming() }
+    func resume() { game.resume(); previousSnake = game.snake; progress = 1; resetTiming() }
+
+    /// Turns the snake. A turn that comes just after a step began replays that step in the new
+    /// direction, so the snake turns where the player saw it rather than one cell later.
+    func turn(_ direction: Direction) {
+        if let undo, game.phase == .playing, game.queued.isEmpty, progress < Self.turnGrace {
+            var retry = undo
+            retry.turn(direction)
+            if !retry.queued.isEmpty && !retry.crashAhead {
+                game = retry
+                self.undo = nil
+                handle(game.step(), now: lastFrame)
+                return
+            }
+        }
+        game.turn(direction)
+    }
+
+    private func resetTiming() {
+        clock.reset()
+        undo = nil
+        holding = false
+    }
 
     private func clearRound() {
         resultVisible = false
@@ -153,11 +183,21 @@ struct Popup {
         popups.removeAll { now - $0.born > 0.9 }
         switch game.phase {
         case .playing:
+            lastFrame = now
             clock.advance(to: now)
-            while game.phase == .playing && clock.consume(interval: game.interval) {
+            while game.phase == .playing && clock.elapsed >= game.interval {
+                if autopilot, game.queued.isEmpty, let move = Autopilot.move(for: game) { game.turn(move) }
+                if game.crashAhead && clock.elapsed < game.interval * (1 + Self.crashGrace) {
+                    holding = true
+                    break
+                }
+                if holding { clock.limit(to: game.interval); holding = false }
+                _ = clock.consume(interval: game.interval)
                 previousSnake = game.snake
-                if autopilot, let move = Autopilot.move(for: game) { game.turn(move) }
-                handle(game.step(), now: now)
+                let before = game
+                let result = game.step()
+                undo = result.isQuiet && before.queued.isEmpty ? before : nil
+                handle(result, now: now)
             }
             progress = game.phase == .playing ? clock.progress(interval: game.interval) : 1
         case .over, .won:

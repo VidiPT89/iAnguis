@@ -36,6 +36,10 @@ struct ContentView: View {
             .frame(width: geo.size.width, height: geo.size.height)
             .background { Backdrop(style: cover.style, dark: scheme == .dark, reduceMotion: reduceMotion) }
         }
+        // During a round, touches near the screen edges reach the keys at once instead of waiting
+        // for the system to rule out a Home swipe.
+        .defersSystemGestures(on: model.game.phase == .playing ? .all : [])
+        .persistentSystemOverlays(model.game.phase == .playing ? .hidden : .automatic)
         .sheet(isPresented: $model.showSettings) {
             SettingsView(model: model)
                 .tint(cover.style.tint)
@@ -105,6 +109,7 @@ private struct ConsoleView: View {
     let smooth: Bool
     let reduceMotion: Bool
     @Environment(\.loc) private var t
+    @FocusState private var keyboardFocus: Bool
 
     private var largeScreen: Bool { available.width > 700 && available.height > 700 }
     private var padSize: CGFloat { min(largeScreen ? 220 : 178, max(128, available.width * 0.4, (available.height - 600) * 0.6 + 128)) }
@@ -156,6 +161,33 @@ private struct ConsoleView: View {
             }
         }
         .background(shell)
+        .focusable(interactions: .edit)
+        .focused($keyboardFocus)
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down, action: key)
+        .onAppear { keyboardFocus = true }
+        .onChange(of: model.showSettings) { _, shown in if !shown { keyboardFocus = true } }
+    }
+
+    /// Arrow keys or WASD turn, Space or Return is the action key and Escape pauses.
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        switch press.key {
+        case .upArrow: self.press(.up)
+        case .downArrow: self.press(.down)
+        case .leftArrow: self.press(.left)
+        case .rightArrow: self.press(.right)
+        case .space, .return: ok()
+        case .escape: if phase == .playing { model.pause() }
+        default:
+            switch press.characters.lowercased() {
+            case "w": self.press(.up)
+            case "s": self.press(.down)
+            case "a": self.press(.left)
+            case "d": self.press(.right)
+            default: return .ignored
+            }
+        }
+        return .handled
     }
 
     private var screen: some View {
@@ -419,11 +451,11 @@ private struct LCDScreen: View {
 
     /// Swipes keep turning while the finger moves, so quick zig-zags need only one gesture.
     private var swipe: some Gesture {
-        DragGesture(minimumDistance: 12)
+        DragGesture(minimumDistance: 8)
             .onChanged { value in
                 let anchor = swipeAnchor ?? value.startLocation
                 let dx = value.location.x - anchor.x, dy = value.location.y - anchor.y
-                guard max(abs(dx), abs(dy)) > 20 else { return }
+                guard max(abs(dx), abs(dy)) > 15 else { return }
                 let direction: Direction = abs(dx) > abs(dy) ? (dx > 0 ? .right : .left) : (dy > 0 ? .down : .up)
                 swipeAnchor = value.location
                 if game.phase == .playing {
@@ -773,8 +805,8 @@ private struct NavPad: View {
                 .onChanged { value in
                     guard let direction = direction(at: value.location), direction != pressed else { return }
                     pressed = direction
-                    Haptics.tap()
                     onDirection(direction)
+                    Haptics.tap()
                 }
                 .onEnded { _ in pressed = nil }
         )
@@ -809,8 +841,8 @@ private struct NavPad: View {
                     .onChanged { _ in
                         guard !actionDown else { return }
                         actionDown = true
-                        Haptics.tap()
                         onCenter()
+                        Haptics.tap()
                     }
                     .onEnded { _ in actionDown = false }
             )

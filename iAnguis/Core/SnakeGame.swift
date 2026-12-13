@@ -61,6 +61,9 @@ struct StepResult {
     var levelUp = false
     var died = false
     var won = false
+
+    /// A plain move with nothing to show for it, safe to take back for a turn that arrives a moment late.
+    var isQuiet: Bool { !(ateApple || ateBonus || bonusSpawned || bonusExpired || levelUp || died || won) }
 }
 
 struct SnakeGame {
@@ -216,18 +219,12 @@ struct SnakeGame {
         guard phase == .playing else { return result }
         if !queued.isEmpty { direction = queued.removeFirst() }
         stepsSinceApple += 1
-        guard let head = neighbour(of: snake[0], direction) else {
+        guard let head = neighbour(of: snake[0], direction), !blocked(head) else {
             phase = .over
             result.died = true
             return result
         }
         let eating = head == food
-        let body = eating ? snake[...] : snake.dropLast()
-        guard !obstacles.contains(head), !body.contains(head) else {
-            phase = .over
-            result.died = true
-            return result
-        }
         snake.insert(head, at: 0)
 
         if let current = bonus, current.cell == head {
@@ -264,6 +261,19 @@ struct SnakeGame {
             if current.stepsLeft <= 0 { bonus = nil; result.bonusExpired = true } else { bonus = current }
         }
         return result
+    }
+
+    /// True when the next step, taking the first buffered turn, would hit a wall, a brick or the body.
+    var crashAhead: Bool {
+        guard phase == .playing, let head = snake.first else { return false }
+        guard let next = neighbour(of: head, queued.first ?? direction) else { return true }
+        return blocked(next)
+    }
+
+    /// A cell the head cannot enter. The tail tip moves away in the same step, unless the snake is about to grow.
+    private func blocked(_ cell: Cell) -> Bool {
+        let body = cell == food ? snake[...] : snake.dropLast()
+        return obstacles.contains(cell) || body.contains(cell)
     }
 
     private func freeCells() -> [Cell] {

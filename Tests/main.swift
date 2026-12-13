@@ -122,6 +122,25 @@ func ticks(at fps: Int) -> Int {
 }
 check(Set([20, 30, 60, 120, 144].map(ticks)).count == 1, "Same rules across frame rates")
 
+// Crash lookahead follows the first buffered turn
+game.reset(mode: .classic)
+check(!game.crashAhead, "Open road ahead")
+game.turn(.up)
+for _ in 0..<mid { game.step() }
+check(game.snake[0].y == 0 && game.crashAhead, "Wall seen ahead")
+game.turn(.right)
+check(!game.crashAhead, "Lookahead uses the buffered turn")
+game.reset(mode: .zen)
+game.turn(.up); game.step()
+game.turn(.left); game.step()
+game.turn(.down)
+check(!game.crashAhead, "Vacated tail tip is not a crash")
+game.reset(mode: .classic)
+for _ in 0..<5 { game.step() }
+game.turn(.up); game.step()
+game.turn(.left); game.step()
+game.turn(.down)
+check(game.crashAhead, "Turning back into the body is seen ahead")
 game.reset(mode: .classic)
 game.turn(.up)
 game.turn(.right)
@@ -358,6 +377,38 @@ MainActor.assumeIsolated {
     check(model.stats == PlayerStats() && model.best(for: .arcade) == 0, "Reset clears stats and records")
     day = day.addingTimeInterval(-86_400)
     check(model.best(for: .daily) == 0, "Reset clears daily records")
+    // Forgiving controls: a turn pressed just after a step replays it, and a crash waits a moment for a turn.
+    model.start(.classic)
+    var ft = 3000.0
+    model.tick(ft); ft += 0.21; model.tick(ft)
+    check(model.game.snake[0] == Cell(x: 8, y: mid) && model.progress < GameModel.turnGrace, "First step taken")
+    model.turn(.up)
+    check(model.game.snake[0] == Cell(x: 7, y: mid - 1) && model.game.direction == .up, "Early turn replays the step from the cell just left")
+    check(model.previousSnake[0] == Cell(x: 7, y: mid), "Replayed step slides from the same place")
+    model.turn(.right)
+    check(model.game.snake[0] == Cell(x: 7, y: mid - 1) && model.game.queued == [.right], "Only one step is replayed")
+    model.start(.classic)
+    model.tick(ft); ft += 0.21; model.tick(ft); ft += 0.1; model.tick(ft)
+    model.turn(.up)
+    check(model.game.snake[0] == Cell(x: 8, y: mid) && model.game.queued == [.up], "Late turn waits for the next cell")
+    model.start(.classic)
+    model.turn(.up)
+    model.tick(ft)
+    while model.game.snake[0].y > 0 { ft += 1.0 / 60; model.tick(ft) }
+    let reachedWall = ft
+    while ft - reachedWall < 0.28 { ft += 1.0 / 60; model.tick(ft) }
+    check(model.game.phase == .playing && model.game.snake[0] == Cell(x: 7, y: 0), "Crash is held back for a last-moment turn")
+    model.turn(.right)
+    ft += 1.0 / 60; model.tick(ft)
+    check(model.game.phase == .playing && model.game.snake[0] == Cell(x: 8, y: 0), "Late turn saves the snake")
+    check(model.progress < 0.15, "Held time does not hurry the next step")
+    model.turn(.up)
+    check(model.game.snake[0] == Cell(x: 8, y: 0) && model.game.queued == [.up], "No replay into a crash")
+    let lastStep = ft
+    while model.game.phase == .playing { ft += 1.0 / 60; model.tick(ft) }
+    check(model.game.phase == .over && ft - lastStep >= 0.2 * (1 + GameModel.crashGrace) - 0.02, "Crash happens after the grace")
+    model.menu()
+
     defaults.set("invalid", forKey: "selectedMode")
     check(GameModel(defaults: defaults).selectedMode == .classic, "Invalid stored mode has safe default")
 }

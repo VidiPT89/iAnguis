@@ -46,7 +46,6 @@ struct PlayerStats: Codable, Equatable {
     }
 }
 
-/// Swappable console covers. The first two are free; the rest are earned by playing.
 /// The calendar day of the daily challenge, in UTC so it is the same everywhere.
 enum DailyChallenge {
     private static func formatter() -> DateFormatter {
@@ -65,6 +64,7 @@ enum DailyChallenge {
     }
 }
 
+/// Swappable console covers. The first two are free; the rest are earned by playing.
 enum Cover: String, CaseIterable, Identifiable {
     case ember, slate, lime, ice, cherry, carbon, aurora, gold
     var id: String { rawValue }

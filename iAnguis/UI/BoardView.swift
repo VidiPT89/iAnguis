@@ -191,12 +191,14 @@ struct BoardView: View {
             if index == last { raster.fill(b.0 - 1, b.1 - 1, b.0 + 1, b.1 + 1) }
         }
         // Head with an eye that blinks, a mouth that opens next to food, and crossed eyes on a crash.
+        // The head already faces a buffered turn, so a press shows on screen before the snake reaches the corner.
         let head = points[0]
-        let ahead = game.neighbour(of: snake[0], game.direction)
+        let facing = dead ? game.direction : game.queued.first ?? game.direction
+        let ahead = game.neighbour(of: snake[0], facing)
         let hungry = ahead == game.food || (game.bonus != nil && ahead == game.bonus?.cell)
         let blinking = now.truncatingRemainder(dividingBy: 3.2) < 0.14
         let sprite = dead ? Sprites.headDead : hungry ? Sprites.headOpen : blinking ? Sprites.headBlink : Sprites.headClosed
-        raster.stamp(sprite, x: head.0 - 2, y: head.1 - 2, facing: game.direction)
+        raster.stamp(sprite, x: head.0 - 2, y: head.1 - 2, facing: facing)
     }
 
     private func drawEffects(now: Double) {

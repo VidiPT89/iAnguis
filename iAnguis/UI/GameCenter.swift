@@ -48,7 +48,7 @@ import UIKit
 
     private final class Dismisser: NSObject, GKGameCenterControllerDelegate {
         func gameCenterViewControllerDidFinish(_ controller: GKGameCenterViewController) {
-            controller.dismiss(animated: true)
+            MainActor.assumeIsolated { controller.dismiss(animated: true) }
         }
     }
 }

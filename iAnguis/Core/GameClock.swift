@@ -22,6 +22,11 @@ struct GameClock {
         return true
     }
 
+    /// Drops time beyond one interval, so a step that was held back does not make the next one early.
+    mutating func limit(to interval: TimeInterval) {
+        elapsed = min(elapsed, interval)
+    }
+
     func progress(interval: TimeInterval) -> Double {
         min(1, elapsed / interval)
     }

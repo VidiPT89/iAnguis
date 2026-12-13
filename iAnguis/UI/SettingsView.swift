@@ -101,6 +101,8 @@ struct SettingsView: View {
 
                 Section(t("Como jogar", "How to play")) {
                     help("hand.draw.fill", t("Desliza no ecrã ou carrega nas setas para virar. Podes deslizar várias vezes sem levantar o dedo.", "Swipe the screen or press the arrows to turn. You can keep swiping without lifting your finger."))
+                    help("hand.thumbsup.fill", t("As setas perdoam: se carregares logo depois de passar uma casa, a serpente ainda vira lá, e antes de bater espera um instante por ti.", "The keys are forgiving: press just after passing a cell and the serpent still turns there, and it waits a moment before a crash."))
+                    help("keyboard", t("Com teclado: setas ou WASD para virar, espaço para pausa.", "With a keyboard: arrows or WASD to turn, Space to pause."))
                     help("flame.fill", t("Come a maçã depressa para subir o combo até ×5. Cada maçã vale 10 × combo.", "Eat apples quickly to build a combo up to ×5. Each apple is worth 10 × combo."))
                     help("ant.fill", t("A cada 5 maçãs aparece um bicho bónus. Quanto mais cedo o apanhares, mais pontos vale.", "Every 5 apples a bonus critter appears. The sooner you catch it, the more it is worth."))
                     help("square.grid.3x3.fill", t("Clássico: paredes sólidas. Arcade: atravessa as margens. Labirinto: muros pelo caminho. Zen: ritmo constante.", "Classic: solid walls. Arcade: wrap through the edges. Maze: walls in your way. Zen: a steady pace."))
